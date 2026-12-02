@@ -1,208 +1,2748 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin dashboard</title>
-    <style>
-        :root {
-            --ink: #0b1220;
-            --green: #0f9d63;
-            --line: #dfe4ee;
-            --muted: #667085;
-            --bg: #f5f7fb;
-            --mint: #12b76a;
-            --side: #0b1220;
-        }
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            font-family: "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
-            color: var(--ink);
-            background: var(--bg);
-            -webkit-font-smoothing: antialiased;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        /* Sidebar */
-        .sidebar {
-            position: fixed;
-            top: 0; left: 0; bottom: 0;
-            width: 250px;
-            display: flex;
-            flex-direction: column;
-            padding: 28px 18px;
-            background: var(--side);
-            color: #ffffff;
-        }
-        .logo { display: flex; align-items: center; gap: 10px; padding: 0 10px; margin-bottom: 36px; font-weight: 700; font-size: 18px; }
-        .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #34c58a, #0f9d63); }
-        .menu { display: flex; flex-direction: column; gap: 4px; }
-        .menu a {
-            padding: 12px 14px;
-            border-radius: 12px;
-            color: #a8b3cc;
-            font-size: 15px;
-            font-weight: 500;
-            text-decoration: none;
-        }
-        .menu a:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
-        .menu a.current { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
-        .side-bottom { margin-top: auto; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
-        .side-bottom small { color: #8b97b3; font-size: 12px; }
-        .side-bottom b { display: block; margin: 2px 0 12px; font-size: 15px; }
-        .side-bottom a {
-            display: block;
-            padding: 10px;
-            border-radius: 10px;
-            background: var(--green);
-            color: #ffffff;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-        }
+<title>UserHub | Admin Console</title>
 
-        /* Main */
-        .main { margin-left: 250px; padding: 36px 40px 64px; }
-        .header { margin-bottom: 28px; }
-        .header h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.03em; }
-        .header p { margin: 0; color: var(--muted); font-size: 15px; }
+<style>
 
-        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 28px; }
-        .stat { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: #ffffff; }
-        .stat small { color: var(--muted); font-size: 14px; }
-        .stat b { display: block; margin-top: 8px; font-size: 40px; letter-spacing: -0.03em; }
+:root {
+    --primary: #10a36a;
+    --primary-dark: #078451;
+    --primary-light: #e8f8f0;
+    --bg: #f5f7fb;
+    --white: #ffffff;
+    --text: #172033;
+    --muted: #8490a3;
+    --border: #e8ecf2;
+    --sidebar: #111827;
+    --sidebar-text: #aab4c6;
+    --green: #12b76a;
+    --red: #f04438;
+    --orange: #f79009;
+    --blue: #4675e8;
+    --shadow: 0 4px 20px rgba(20,30,50,.04);
+}
 
-        .panel { padding: 26px; margin-bottom: 28px; border: 1px solid var(--line); border-radius: 20px; background: #ffffff; scroll-margin-top: 24px; }
-        .panel h2 { margin: 0 0 18px; font-size: 19px; letter-spacing: -0.01em; }
-        .scroll { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { padding: 10px 12px; text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); white-space: nowrap; }
-        td { padding: 14px 12px; border-bottom: 1px solid #eef1f6; white-space: nowrap; }
-        tr:last-child td { border-bottom: none; }
-        .person { display: flex; align-items: center; gap: 12px; font-weight: 600; }
-        .avatar {
-            width: 34px; height: 34px;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 50%;
-            background: #dff5ea;
-            color: var(--green);
-            font-weight: 700;
-            font-size: 14px;
-        }
-        .muted { color: var(--muted); }
-        .badge { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef1f6; color: var(--muted); }
-        .badge.active { background: #e3f7ee; color: #067647; }
-        .badge.admin { background: #e5ebff; color: #2447d6; }
-        .badge.inactive { background: #fdecea; color: #b42318; }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .feed { display: flex; flex-direction: column; }
-        .feed-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eef1f6; }
-        .feed-item:last-child { border-bottom: none; }
-        .feed-text { flex: 1; font-size: 14px; }
-        .feed-text b { font-weight: 600; }
-        .feed-time { color: var(--muted); font-size: 13px; white-space: nowrap; }
-        .empty { margin: 0; color: var(--muted); }
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
 
-        @media (max-width: 900px) {
-            .sidebar { position: static; width: 100%; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 20px; }
-            .logo { margin-bottom: 0; }
-            .menu { flex-direction: row; flex-wrap: wrap; }
-            .side-bottom { margin-top: 0; margin-left: auto; padding: 8px 10px; }
-            .side-bottom small, .side-bottom b { display: none; }
-            .main { margin-left: 0; padding: 24px 18px 48px; }
-            .stats { grid-template-columns: 1fr; }
-            .feed-item { flex-wrap: wrap; }
-        }
-    </style>
+body.dark {
+    --bg: #101725;
+    --white: #192436;
+    --text: #eef2f8;
+    --muted: #9aa7ba;
+    --border: #29364b;
+    --primary-light: #183b32;
+    --shadow: 0 4px 20px rgba(0,0,0,.12);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 255px;
+    background: var(--sidebar);
+    color: white;
+    padding: 25px 17px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: .3s;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 10px;
+    margin-bottom: 40px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.logo-mark {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    background: linear-gradient(135deg,#36d99b,#078451);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.menu-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #68758c;
+    padding: 0 12px;
+    margin-bottom: 13px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    color: var(--sidebar-text);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.menu button:hover,
+.menu button.active {
+    background: rgba(255,255,255,.09);
+    color: white;
+}
+
+.menu button.active {
+    border-left: 3px solid #35d99b;
+}
+
+.menu-icon {
+    font-size: 18px;
+    width: 23px;
+    text-align: center;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,.09);
+    padding-top: 20px;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px;
+}
+
+.admin-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #164e3b;
+    color: #5ef0b1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.admin-profile b {
+    display: block;
+    font-size: 12px;
+}
+
+.admin-profile small {
+    font-size: 10px;
+    color: #8290a6;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 255px;
+    min-height: 100vh;
+    padding: 0 35px 45px;
+}
+
+/* HEADER */
+
+.topbar {
+    height: 83px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.topbar h2 {
+    font-size: 19px;
+}
+
+.topbar-right {
+    gap: 12px;
+}
+
+.icon-btn {
+    width: 39px;
+    height: 39px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.icon-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.clock {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.mobile-toggle {
+    display: none;
+}
+
+/* PAGE MANAGEMENT */
+
+.page {
+    display: none;
+    animation: fadeIn .3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 25px;
+    letter-spacing: -.7px;
+    margin-bottom: 7px;
+}
+
+.page-heading p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* BUTTONS */
+
+.btn {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-light {
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    padding: 21px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-top small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.stat-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.icon-green { background: #e5f8ee; }
+.icon-blue { background: #e9efff; }
+.icon-orange { background: #fff1e4; }
+.icon-purple { background: #f0eaff; }
+
+.stat-card h2 {
+    font-size: 29px;
+    margin: 16px 0 6px;
+    letter-spacing: -1px;
+}
+
+.stat-card p {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* PANELS */
+
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.panel-header h3 {
+    font-size: 14px;
+}
+
+.panel-header small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+}
+
+.chart-summary {
+    margin-bottom: 20px;
+}
+
+.chart-summary h2 {
+    font-size: 27px;
+}
+
+.chart-summary small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.chart-container {
+    width: 100%;
+    height: 245px;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* RECENT LOGIN */
+
+.login-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.login-item:last-child {
+    border-bottom: none;
+}
+
+.login-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.login-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.login-info b {
+    font-size: 11px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.login-info small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.login-time {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* TABLE */
+
+.table-panel {
+    padding: 0;
+    overflow: hidden;
+}
+
+.table-top {
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 12px;
+    width: 270px;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+    padding: 11px 0;
+    font-size: 12px;
+}
+
+.filter-select {
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    padding: 10px;
+    border-radius: 9px;
+    outline: none;
+    font-size: 11px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+thead {
+    background: var(--bg);
+}
+
+th {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 18px;
+    border-top: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: var(--bg);
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.person-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.person b {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.person small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #eef1f6;
+    color: #667085;
+}
+
+.badge.active {
+    background: #e5f8ee;
+    color: #067647;
+}
+
+.badge.inactive {
+    background: #feeceb;
+    color: #b42318;
+}
+
+.badge.admin {
+    background: #e8edff;
+    color: #3157cb;
+}
+
+.action-link {
+    color: var(--primary);
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+/* TABLE PAGINATION */
+
+.table-footer {
+    padding: 17px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+}
+
+.table-footer small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.pagination {
+    display: flex;
+    gap: 7px;
+}
+
+.pagination button {
+    padding: 7px 11px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.pagination button.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* SEARCH TOOLBAR */
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+/* EMPTY STATE */
+
+.empty {
+    padding: 35px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ANALYTICS */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.analytics-number {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 20px;
+    background: var(--bg);
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress div {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 20px;
+}
+
+/* SETTINGS */
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child {
+    border-bottom: none;
+}
+
+.setting-row b {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.setting-row small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* MODAL */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,20,35,.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 430px;
+    background: var(--white);
+    border-radius: 17px;
+    padding: 26px;
+    animation: modalIn .25s ease;
+}
+
+@keyframes modalIn {
+    from {
+        transform: translateY(15px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.modal p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* TOAST */
+
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    padding: 15px 20px;
+    border-radius: 10px;
+    background: #14243a;
+    color: white;
+    font-size: 12px;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: .3s;
+    z-index: 1000;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:750px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 0 17px 35px;
+    }
+
+    .mobile-toggle {
+        display: block;
+    }
+
+    .topbar {
+        height: 72px;
+    }
+
+    .clock {
+        display: none;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .table-top {
+        align-items: stretch;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .table-footer {
+        flex-wrap: wrap;
+    }
+}
+
+@media(max-width:430px) {
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+    }
+
+    .page-heading .btn {
+        padding: 9px;
+    }
+
+}
+
+</style>
 </head>
+
 <body>
 
-    <div class="sidebar">
-        <div class="logo"><span class="logo-mark"></span>UserHub Admin</div>
+<!-- SIDEBAR -->
 
-        <div class="menu">
-            <a class="current" href="#overview">Overview</a>
-            <a href="#users">Users</a>
-            <a href="#activity">Recent activity</a>
-        </div>
+<aside class="sidebar" id="sidebar">
 
-        <div class="side-bottom">
-            <small>Signed in as</small>
-            <b>{{ username }}</b>
-            <a href="/logout">Log out</a>
-        </div>
+    <div class="logo">
+        <div class="logo-mark">U</div>
+        UserHub <span style="font-size:10px;color:#35d99b">ADMIN</span>
     </div>
 
-    <div class="main">
+    <div class="menu-label">WORKSPACE</div>
 
-        <div class="header" id="overview">
-            <h1>Dashboard overview</h1>
-            <p>Welcome back, {{ username }}. Here is what is happening.</p>
+    <nav class="menu">
+
+        <button class="active" data-page="dashboard">
+            <span class="menu-icon">▦</span>
+            Dashboard
+        </button>
+
+        <button data-page="analytics">
+            <span class="menu-icon">▥</span>
+            Analytics
+        </button>
+
+        <button data-page="users">
+            <span class="menu-icon">♙</span>
+            All Users
+        </button>
+
+        <button data-page="logins">
+            <span class="menu-icon">◷</span>
+            Recent Logins
+        </button>
+
+        <button data-page="admins">
+            <span class="menu-icon">♔</span>
+            Administrators
+        </button>
+
+    </nav>
+
+    <div class="menu-label" style="margin-top:35px">
+        PREFERENCES
+    </div>
+
+    <nav class="menu">
+
+        <button data-page="settings">
+            <span class="menu-icon">⚙</span>
+            Settings
+        </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="admin-profile">
+
+            <div class="admin-avatar">
+                {{ username[0]|upper }}
+            </div>
+
+            <div>
+                <b>{{ username }}</b>
+                <small>Administrator</small>
+            </div>
+
         </div>
+
+        <a href="/logout"
+           style="display:block;text-decoration:none;text-align:center;background:#253247;color:white;padding:12px;border-radius:9px;font-size:12px;margin-top:10px">
+            ⇥ &nbsp; Sign out
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button class="icon-btn mobile-toggle"
+                    onclick="toggleSidebar()">☰</button>
+
+            <h2 id="pageTitle">Dashboard</h2>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <span class="clock" id="clock"></span>
+
+            <button class="icon-btn"
+                    onclick="toggleTheme()">◐</button>
+
+            <button class="icon-btn"
+                    onclick="showToast('You are all caught up!')">♧</button>
+
+            <div class="admin-avatar">
+                {{ username[0]|upper }}
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================================= -->
+    <!-- DASHBOARD PAGE -->
+    <!-- ================================= -->
+
+    <section class="page active" id="dashboard">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Dashboard overview</h1>
+
+                <p>
+                    Welcome back, {{ username }}.
+                    Here's what's happening with your platform.
+                </p>
+            </div>
+
+            <button class="btn btn-primary"
+                    onclick="refreshDashboard()">
+                ↻ Refresh
+            </button>
+
+        </div>
+
+
+        <!-- STATISTICS -->
 
         <div class="stats">
-            <div class="stat">
-                <small>Total registered users</small>
-                <b>{{ total_users }}</b>
-            </div>
-            <div class="stat">
-                <small>Total administrators</small>
-                <b>{{ total_admins }}</b>
-            </div>
-        </div>
 
-        <div class="panel" id="users">
-            <h2>Users</h2>
-            <div class="scroll">
-                <table>
-                    <tr>
-                        <th>ID</th>
-                        <th>User</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Registered</th>
-                    </tr>
-                    {% for user in users %}
-                    <tr>
-                        <td class="muted">#{{ user[0] }}</td>
-                        <td>
-                            <div class="person">
-                                <div class="avatar">{{ user[1][0]|upper }}</div>
-                                <div>
-                                    {{ user[1] }}<br>
-                                    <span class="muted" style="font-weight: 400;">{{ user[2] }}</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td><span class="badge {{ user[3] }}">{{ user[3] }}</span></td>
-                        <td><span class="badge {{ user[4] }}">{{ user[4] }}</span></td>
-                        <td class="muted">{{ user[5].strftime("%d %b %Y, %H:%M") }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
-            </div>
-        </div>
+            <div class="stat-card">
 
-        <div class="panel" id="activity">
-            <h2>Recent activity</h2>
-            {% if activities %}
-            <div class="feed">
-                {% for activity in activities %}
-                <div class="feed-item">
-                    <div class="avatar">{{ activity[0][0]|upper }}</div>
-                    <div class="feed-text"><b>{{ activity[0] }}</b> &middot; {{ activity[1] }}</div>
-                    <div class="feed-time">{{ activity[2].strftime("%d %b %Y, %H:%M") }}</div>
+                <div class="stat-top">
+                    <small>Total registered users</small>
+                    <div class="stat-icon icon-green">♙</div>
                 </div>
-                {% endfor %}
+
+                <h2>{{ total_users }}</h2>
+
+                <p>All registered accounts</p>
+
             </div>
-            {% else %}
-                <p class="empty">No activity yet.</p>
-            {% endif %}
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <small>Administrators</small>
+                    <div class="stat-icon icon-blue">♔</div>
+                </div>
+
+                <h2>{{ total_admins }}</h2>
+
+                <p>Administrative accounts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <small>Total login records</small>
+                    <div class="stat-icon icon-orange">◷</div>
+                </div>
+
+                <h2 id="totalLogins">0</h2>
+
+                <p>Recorded login events</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <small>Today's logins</small>
+                    <div class="stat-icon icon-purple">↗</div>
+                </div>
+
+                <h2 id="todayLogins">0</h2>
+
+                <p>Login events today</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- CHART AND LOGIN ACTIVITY -->
+
+        <div class="dashboard-grid">
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h3>Login activity</h3>
+
+                    <select class="filter-select"
+                            id="dashboardPeriod"
+                            onchange="drawLoginChart('dashboardChart',this.value)">
+                        <option value="7">Last 7 days</option>
+                        <option value="14">Last 14 days</option>
+                        <option value="30">Last 30 days</option>
+                    </select>
+
+                </div>
+
+                <div class="chart-summary">
+                    <h2 id="chartLoginTotal">0</h2>
+                    <small>Recorded logins in selected period</small>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="dashboardChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Recent logins</h3>
+
+                    <button class="action-link"
+                            onclick="showPage('logins')">
+                        View all →
+                    </button>
+                </div>
+
+                <div class="login-list" id="dashboardLogins"></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT REGISTRATIONS -->
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Recently registered users</h3>
+
+                <button class="action-link"
+                        onclick="showPage('users')">
+                    View all users →
+                </button>
+            </div>
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>USER</th>
+                            <th>EMAIL</th>
+                            <th>ROLE</th>
+                            <th>STATUS</th>
+                            <th>REGISTERED</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentUsers"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- ANALYTICS PAGE -->
+    <!-- ================================= -->
+
+    <section class="page" id="analytics">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Platform Analytics</h1>
+                <p>Understand your platform's login activity and user distribution.</p>
+            </div>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <small>Registered users</small>
+                <h2>{{ total_users }}</h2>
+                <p>Total accounts</p>
+            </div>
+
+            <div class="stat-card">
+                <small>Login events</small>
+                <h2 id="analyticsLogins">0</h2>
+                <p>Recorded login events</p>
+            </div>
+
+            <div class="stat-card">
+                <small>Today's activity</small>
+                <h2 id="analyticsToday">0</h2>
+                <p>Login events today</p>
+            </div>
+
+            <div class="stat-card">
+                <small>Administrators</small>
+                <h2>{{ total_admins }}</h2>
+                <p>Administrative accounts</p>
+            </div>
+
+        </div>
+
+
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <h3>Daily login trends</h3>
+
+                <select class="filter-select"
+                        onchange="drawLoginChart('analyticsChart',this.value)">
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                </select>
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="analyticsChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <div class="analytics-grid">
+
+            <div class="panel">
+
+                <h3>User distribution</h3>
+
+                <div class="analytics-number" id="userDistribution">
+                    0%
+                </div>
+
+                <small style="color:var(--muted)">
+                    Administrator accounts as a proportion of all users.
+                </small>
+
+                <div class="progress">
+                    <div id="adminProgress"></div>
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3>Login activity summary</h3>
+
+                <div class="analytics-number" id="weeklyLogins">
+                    0
+                </div>
+
+                <small style="color:var(--muted)">
+                    Login events recorded over the last 7 days.
+                </small>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- USERS PAGE -->
+    <!-- ================================= -->
+
+    <section class="page" id="users">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>User Management</h1>
+
+                <p>
+                    View, search and inspect registered accounts.
+                </p>
+            </div>
+
+            <button class="btn btn-primary"
+                    onclick="exportUsers()">
+                ↓ Export CSV
+            </button>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <small>All users</small>
+                <h2>{{ total_users }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <small>Administrators</small>
+                <h2>{{ total_admins }}</h2>
+            </div>
+
+        </div>
+
+
+        <div class="panel table-panel">
+
+            <div class="table-top">
+
+                <div>
+                    <h3>Registered users</h3>
+                    <small style="color:var(--muted);font-size:10px">
+                        Search and inspect account records.
+                    </small>
+                </div>
+
+                <div class="toolbar">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+
+                        <input type="text"
+                               id="userSearch"
+                               placeholder="Search name or email..."
+                               oninput="filterUsers()">
+                    </div>
+
+                    <select class="filter-select"
+                            id="roleFilter"
+                            onchange="filterUsers()">
+
+                        <option value="">All roles</option>
+                        <option value="user">Users</option>
+                        <option value="admin">Admins</option>
+
+                    </select>
+
+                    <select class="filter-select"
+                            id="statusFilter"
+                            onchange="filterUsers()">
+
+                        <option value="">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>USER</th>
+                            <th>ROLE</th>
+                            <th>STATUS</th>
+                            <th>REGISTERED</th>
+                            <th>ACTION</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="usersTable"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="table-footer">
+
+                <small id="userCount">Showing users</small>
+
+                <div class="pagination" id="pagination"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- RECENT LOGINS PAGE -->
+    <!-- ================================= -->
+
+    <section class="page" id="logins">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Recent Login Records</h1>
+
+                <p>
+                    Search and inspect recorded login activity.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <small>Total login records</small>
+                <h2 id="loginPageTotal">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <small>Today's logins</small>
+                <h2 id="loginPageToday">0</h2>
+            </div>
+
+        </div>
+
+
+        <div class="panel table-panel">
+
+            <div class="table-top">
+
+                <h3>Login history</h3>
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input type="text"
+                           id="loginSearch"
+                           placeholder="Search by username..."
+                           oninput="filterLogins()">
+                </div>
+
+            </div>
+
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>USER</th>
+                            <th>ACTIVITY</th>
+                            <th>DATE</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="loginTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="empty" id="loginEmpty" style="display:none">
+                No matching login records found.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- ADMINISTRATORS PAGE -->
+    <!-- ================================= -->
+
+    <section class="page" id="admins">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Administrators</h1>
+
+                <p>View accounts with administrative privileges.</p>
+            </div>
+
+        </div>
+
+
+        <div class="panel table-panel">
+
+            <div class="table-top">
+                <h3>Administrative accounts</h3>
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input type="text"
+                           id="adminSearch"
+                           placeholder="Search administrators..."
+                           oninput="renderAdmins()">
+                </div>
+            </div>
+
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ADMINISTRATOR</th>
+                            <th>EMAIL</th>
+                            <th>STATUS</th>
+                            <th>REGISTERED</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- SETTINGS PAGE -->
+    <!-- ================================= -->
+
+    <section class="page" id="settings">
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Settings</h1>
+
+                <p>Customize your administration interface.</p>
+            </div>
+
+        </div>
+
+
+        <div class="panel">
+
+            <h3>Appearance</h3>
+
+            <div class="setting-row">
+
+                <div>
+                    <b>Dark mode</b>
+                    <small>Switch between light and dark themes.</small>
+                </div>
+
+                <button class="btn btn-light"
+                        onclick="toggleTheme()">
+                    Toggle theme
+                </button>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div>
+                    <b>Administrator account</b>
+                    <small>Currently signed in as {{ username }}.</small>
+                </div>
+
+                <span class="badge admin">ADMIN</span>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div>
+                    <b>Export user records</b>
+                    <small>Download registered user information as CSV.</small>
+                </div>
+
+                <button class="btn btn-primary"
+                        onclick="exportUsers()">
+                    Export
+                </button>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div>
+                    <b>Sign out</b>
+                    <small>End your administrator session.</small>
+                </div>
+
+                <a href="/logout"
+                   class="btn btn-light"
+                   style="text-decoration:none">
+                    Log out
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer style="text-align:center;padding:30px 0;color:var(--muted);font-size:10px">
+        © 2026 UserHub Admin Console. All rights reserved.
+    </footer>
+
+</main>
+
+
+<!-- MODAL -->
+
+<div class="modal-overlay" id="modalOverlay">
+
+    <div class="modal">
+
+        <h3 id="modalTitle">User details</h3>
+
+        <p id="modalMessage"></p>
+
+        <div class="modal-actions">
+
+            <button class="btn btn-light"
+                    onclick="closeModal()">
+                Close
+            </button>
+
         </div>
 
     </div>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+/* ===================================
+   FLASK DATA
+=================================== */
+
+// Users come directly from your Flask route.
+
+const users = [
+
+    {% for user in users %}
+
+    {
+        id: {{ user[0]|tojson }},
+        username: {{ user[1]|tojson }},
+        email: {{ user[2]|tojson }},
+        role: {{ user[3]|tojson }},
+        status: {{ user[4]|tojson }},
+        registered: {{ user[5].strftime("%d %b %Y, %H:%M")|tojson }}
+    },
+
+    {% endfor %}
+
+];
+
+
+// Activity records come from your Flask database.
+
+const activities = [
+
+    {% for activity in activities %}
+
+    {
+        username: {{ activity[0]|tojson }},
+        action: {{ activity[1]|tojson }},
+        date: {{ activity[2].strftime("%Y-%m-%d")|tojson }},
+        time: {{ activity[2].strftime("%H:%M")|tojson }},
+        timestamp: {{ activity[2].timestamp()|tojson }}
+    },
+
+    {% endfor %}
+
+];
+
+
+/* ===================================
+   PAGE NAVIGATION
+=================================== */
+
+function showPage(pageName) {
+
+    document.querySelectorAll(".page").forEach(page => {
+
+        page.classList.remove("active");
+
+    });
+
+    const selectedPage = document.getElementById(pageName);
+
+    if (!selectedPage) return;
+
+    selectedPage.classList.add("active");
+
+    document.querySelectorAll(".menu button").forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageName
+        );
+
+    });
+
+    const titles = {
+
+        dashboard: "Dashboard",
+        analytics: "Analytics",
+        users: "User Management",
+        logins: "Recent Logins",
+        admins: "Administrators",
+        settings: "Settings"
+
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[pageName] || "Dashboard";
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+
+    if (pageName === "analytics") {
+        setTimeout(() => drawLoginChart("analyticsChart", 7), 100);
+    }
+
+}
+
+document.querySelectorAll(".menu button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        showPage(button.dataset.page);
+
+    });
+
+});
+
+
+/* ===================================
+   LOGIN DETECTION
+=================================== */
+
+// Only count activities that actually represent logins.
+
+function isLogin(action) {
+
+    return /\b(login|logged in|signed in|sign in|user login)\b/i
+        .test(String(action));
+
+}
+
+const loginRecords = activities.filter(item =>
+    isLogin(item.action)
+);
+
+
+function getToday() {
+
+    const date = new Date();
+
+    const year = date.getFullYear();
+
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+function getRecentLogins(days) {
+
+    const cutoff = new Date();
+
+    cutoff.setHours(0, 0, 0, 0);
+
+    cutoff.setDate(cutoff.getDate() - (days - 1));
+
+    return loginRecords.filter(item => {
+
+        return new Date(item.date + "T00:00:00") >= cutoff;
+
+    });
+
+}
+
+
+/* ===================================
+   INITIAL STATISTICS
+=================================== */
+
+function updateStatistics() {
+
+    const today = getToday();
+
+    const todayCount = loginRecords.filter(item =>
+        item.date === today
+    ).length;
+
+    document.getElementById("totalLogins").textContent =
+        loginRecords.length;
+
+    document.getElementById("todayLogins").textContent =
+        todayCount;
+
+    document.getElementById("analyticsLogins").textContent =
+        loginRecords.length;
+
+    document.getElementById("analyticsToday").textContent =
+        todayCount;
+
+    document.getElementById("loginPageTotal").textContent =
+        loginRecords.length;
+
+    document.getElementById("loginPageToday").textContent =
+        todayCount;
+
+    document.getElementById("weeklyLogins").textContent =
+        getRecentLogins(7).length;
+
+    const admins = users.filter(user =>
+        String(user.role).toLowerCase() === "admin"
+    ).length;
+
+    const percentage = users.length
+        ? Math.round((admins / users.length) * 100)
+        : 0;
+
+    document.getElementById("userDistribution").textContent =
+        percentage + "%";
+
+    document.getElementById("adminProgress").style.width =
+        percentage + "%";
+
+}
+
+
+/* ===================================
+   BAR CHART
+=================================== */
+
+function drawLoginChart(canvasId, period) {
+
+    const canvas = document.getElementById(canvasId);
+
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.clientWidth;
+
+    const height = canvas.clientHeight;
+
+    if (!width || !height) return;
+
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+
+    canvas.height = height * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    ctx.clearRect(0, 0, width, height);
+
+    period = Number(period);
+
+    const labels = [];
+
+    const values = [];
+
+    for (let i = period - 1; i >= 0; i--) {
+
+        const date = new Date();
+
+        date.setDate(date.getDate() - i);
+
+        const year = date.getFullYear();
+
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+
+        const day = String(date.getDate()).padStart(2, "0");
+
+        const dateString = `${year}-${month}-${day}`;
+
+        labels.push(date.toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "short"
+        }));
+
+        values.push(loginRecords.filter(item =>
+            item.date === dateString
+        ).length);
+
+    }
+
+
+    if (canvasId === "dashboardChart") {
+
+        document.getElementById("chartLoginTotal").textContent =
+            values.reduce((total, value) => total + value, 0);
+
+    }
+
+
+    const max = Math.max(4, ...values);
+
+    const left = 30;
+
+    const right = 15;
+
+    const top = 15;
+
+    const bottom = 35;
+
+    const chartWidth = width - left - right;
+
+    const chartHeight = height - top - bottom;
+
+
+    // Horizontal grid lines.
+
+    ctx.strokeStyle = getComputedStyle(document.body)
+        .getPropertyValue("--border");
+
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+
+        const y = top + (chartHeight / 4) * i;
+
+        ctx.beginPath();
+
+        ctx.moveTo(left, y);
+
+        ctx.lineTo(width - right, y);
+
+        ctx.stroke();
+
+    }
+
+
+    // Bars.
+
+    const gap = period > 14 ? 5 : 9;
+
+    const barWidth = Math.max(
+        3,
+        (chartWidth / period) - gap
+    );
+
+    values.forEach((value, index) => {
+
+        const x = left + index * (chartWidth / period) + gap / 2;
+
+        const barHeight = (value / max) * chartHeight;
+
+        const y = top + chartHeight - barHeight;
+
+        const gradient = ctx.createLinearGradient(
+            0, y, 0, top + chartHeight
+        );
+
+        gradient.addColorStop(0, "#16c784");
+
+        gradient.addColorStop(1, "#078451");
+
+        ctx.fillStyle = gradient;
+
+        ctx.beginPath();
+
+        ctx.roundRect(
+            x,
+            y,
+            barWidth,
+            Math.max(barHeight, 2),
+            5
+        );
+
+        ctx.fill();
+
+    });
+
+
+    // Date labels.
+
+    ctx.fillStyle = getComputedStyle(document.body)
+        .getPropertyValue("--muted");
+
+    ctx.font = "10px Arial";
+
+    const interval = Math.ceil(period / 7);
+
+    labels.forEach((label, index) => {
+
+        if (index % interval === 0 || index === period - 1) {
+
+            const x = left + index * (chartWidth / period);
+
+            ctx.fillText(label, x, height - 8);
+
+        }
+
+    });
+
+}
+
+
+/* ===================================
+   RECENT LOGIN DISPLAY
+=================================== */
+
+function renderRecentLogins() {
+
+    const container = document.getElementById("dashboardLogins");
+
+    const recent = loginRecords.slice(0, 5);
+
+    if (!recent.length) {
+
+        container.innerHTML = `
+            <div class="empty">
+                No login records available.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    container.innerHTML = recent.map(item => `
+
+        <div class="login-item">
+
+            <div class="login-avatar">
+                ${escapeHTML(item.username.charAt(0).toUpperCase())}
+            </div>
+
+            <div class="login-info">
+
+                <b>${escapeHTML(item.username)}</b>
+
+                <small>${escapeHTML(item.action)}</small>
+
+            </div>
+
+            <div class="login-time">
+                ${escapeHTML(item.time)}
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+/* ===================================
+   RECENT USERS
+=================================== */
+
+function renderRecentUsers() {
+
+    const tbody = document.getElementById("recentUsers");
+
+    const recent = [...users].reverse().slice(0, 5);
+
+    tbody.innerHTML = recent.map(user => `
+
+        <tr>
+
+            <td>
+
+                <div class="person">
+
+                    <div class="person-avatar">
+                        ${escapeHTML(String(user.username).charAt(0).toUpperCase())}
+                    </div>
+
+                    <div>
+                        <b>${escapeHTML(user.username)}</b>
+                        <small>ID: #${escapeHTML(user.id)}</small>
+                    </div>
+
+                </div>
+
+            </td>
+
+            <td>${escapeHTML(user.email)}</td>
+
+            <td>${escapeHTML(user.role)}</td>
+
+            <td>
+                <span class="badge ${escapeHTML(user.status.toLowerCase())}">
+                    ${escapeHTML(user.status)}
+                </span>
+            </td>
+
+            <td>${escapeHTML(user.registered)}</td>
+
+        </tr>
+
+    `).join("");
+
+}
+
+
+/* ===================================
+   USER TABLE
+=================================== */
+
+let filteredUsers = [...users];
+
+let currentPage = 1;
+
+const perPage = 8;
+
+
+function filterUsers() {
+
+    const search = document.getElementById("userSearch")
+        .value.toLowerCase();
+
+    const role = document.getElementById("roleFilter")
+        .value.toLowerCase();
+
+    const status = document.getElementById("statusFilter")
+        .value.toLowerCase();
+
+    filteredUsers = users.filter(user => {
+
+        const matchesSearch =
+
+            String(user.username).toLowerCase().includes(search) ||
+
+            String(user.email).toLowerCase().includes(search) ||
+
+            String(user.id).toLowerCase().includes(search);
+
+        const matchesRole = !role ||
+            String(user.role).toLowerCase() === role;
+
+        const matchesStatus = !status ||
+            String(user.status).toLowerCase() === status;
+
+        return matchesSearch && matchesRole && matchesStatus;
+
+    });
+
+    currentPage = 1;
+
+    renderUsers();
+
+}
+
+
+function renderUsers() {
+
+    const tbody = document.getElementById("usersTable");
+
+    const start = (currentPage - 1) * perPage;
+
+    const displayed = filteredUsers.slice(start, start + perPage);
+
+    if (!displayed.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No matching users found.
+                </td>
+            </tr>
+        `;
+
+    } else {
+
+        tbody.innerHTML = displayed.map(user => `
+
+            <tr>
+
+                <td>#${escapeHTML(user.id)}</td>
+
+                <td>
+
+                    <div class="person">
+
+                        <div class="person-avatar">
+                            ${escapeHTML(String(user.username).charAt(0).toUpperCase())}
+                        </div>
+
+                        <div>
+                            <b>${escapeHTML(user.username)}</b>
+                            <small>${escapeHTML(user.email)}</small>
+                        </div>
+
+                    </div>
+
+                </td>
+
+                <td>
+                    <span class="badge ${user.role === "admin" ? "admin" : ""}">
+                        ${escapeHTML(user.role)}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="badge ${user.status.toLowerCase()}">
+                        ${escapeHTML(user.status)}
+                    </span>
+                </td>
+
+                <td>${escapeHTML(user.registered)}</td>
+
+                <td>
+                    <button class="action-link"
+                            onclick="viewUser(${JSON.stringify(user.id)})">
+                        View details
+                    </button>
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    }
+
+    document.getElementById("userCount").textContent =
+
+        `Showing ${displayed.length} of ${filteredUsers.length} users`;
+
+    renderPagination();
+
+}
+
+
+function renderPagination() {
+
+    const container = document.getElementById("pagination");
+
+    const pages = Math.ceil(filteredUsers.length / perPage);
+
+    container.innerHTML = "";
+
+    if (pages <= 1) return;
+
+    for (let i = 1; i <= pages; i++) {
+
+        const button = document.createElement("button");
+
+        button.textContent = i;
+
+        if (i === currentPage) {
+            button.classList.add("active");
+        }
+
+        button.onclick = () => {
+
+            currentPage = i;
+
+            renderUsers();
+
+        };
+
+        container.appendChild(button);
+
+    }
+
+}
+
+
+/* ===================================
+   USER DETAILS POPUP
+=================================== */
+
+function viewUser(id) {
+
+    const user = users.find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!user) return;
+
+    const userLogins = loginRecords.filter(item =>
+        item.username === user.username
+    ).length;
+
+    showModal(
+        "User Account Details",
+
+        `Username: ${user.username}
+
+Email: ${user.email}
+
+User ID: ${user.id}
+
+Role: ${user.role}
+
+Status: ${user.status}
+
+Registered: ${user.registered}
+
+Recorded logins: ${userLogins}`
+    );
+
+}
+
+
+/* ===================================
+   LOGIN SEARCH
+=================================== */
+
+function filterLogins() {
+
+    const search = document.getElementById("loginSearch")
+        .value.toLowerCase();
+
+    const matches = loginRecords.filter(item =>
+
+        String(item.username).toLowerCase().includes(search)
+
+    );
+
+    renderLoginTable(matches);
+
+}
+
+
+function renderLoginTable(records) {
+
+    const tbody = document.getElementById("loginTable");
+
+    const empty = document.getElementById("loginEmpty");
+
+    if (!records.length) {
+
+        tbody.innerHTML = "";
+
+        empty.style.display = "block";
+
+        return;
+
+    }
+
+    empty.style.display = "none";
+
+    tbody.innerHTML = records.map(item => `
+
+        <tr>
+
+            <td>
+
+                <div class="person">
+
+                    <div class="person-avatar">
+                        ${escapeHTML(item.username.charAt(0).toUpperCase())}
+                    </div>
+
+                    <b>${escapeHTML(item.username)}</b>
+
+                </div>
+
+            </td>
+
+            <td>${escapeHTML(item.action)}</td>
+
+            <td>${escapeHTML(item.date)}</td>
+
+            <td>${escapeHTML(item.time)}</td>
+
+        </tr>
+
+    `).join("");
+
+}
+
+
+/* ===================================
+   ADMIN TABLE
+=================================== */
+
+function renderAdmins() {
+
+    const search = document.getElementById("adminSearch")
+        .value.toLowerCase();
+
+    const admins = users.filter(user =>
+
+        String(user.role).toLowerCase() === "admin" &&
+
+        (
+            String(user.username).toLowerCase().includes(search) ||
+            String(user.email).toLowerCase().includes(search)
+        )
+
+    );
+
+    document.getElementById("adminTable").innerHTML =
+
+        admins.length ? admins.map(user => `
+
+            <tr>
+
+                <td>#${escapeHTML(user.id)}</td>
+
+                <td>${escapeHTML(user.username)}</td>
+
+                <td>${escapeHTML(user.email)}</td>
+
+                <td>
+                    <span class="badge ${escapeHTML(user.status.toLowerCase())}">
+                        ${escapeHTML(user.status)}
+                    </span>
+                </td>
+
+                <td>${escapeHTML(user.registered)}</td>
+
+            </tr>
+
+        `).join("") : `
+            <tr>
+                <td colspan="5" class="empty">
+                    No matching administrators.
+                </td>
+            </tr>
+        `;
+
+}
+
+
+/* ===================================
+   CSV EXPORT
+=================================== */
+
+function exportUsers() {
+
+    if (!users.length) {
+
+        showToast("There are no users to export.");
+
+        return;
+
+    }
+
+    const rows = [
+
+        ["ID", "Username", "Email", "Role", "Status", "Registered"],
+
+        ...users.map(user => [
+
+            user.id,
+            user.username,
+            user.email,
+            user.role,
+            user.status,
+            user.registered
+
+        ])
+
+    ];
+
+    const csv = rows.map(row =>
+
+        row.map(value =>
+
+            '"' + String(value ?? "").replace(/"/g, '""') + '"'
+
+        ).join(",")
+
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "userhub_users.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    showToast("User records exported successfully!");
+
+}
+
+
+/* ===================================
+   MODAL
+=================================== */
+
+function showModal(title, message) {
+
+    document.getElementById("modalTitle").textContent = title;
+
+    document.getElementById("modalMessage").textContent = message;
+
+    document.getElementById("modalOverlay").classList.add("show");
+
+}
+
+
+function closeModal() {
+
+    document.getElementById("modalOverlay").classList.remove("show");
+
+}
+
+
+document.getElementById("modalOverlay").addEventListener(
+    "click",
+    function(event) {
+
+        if (event.target === this) {
+            closeModal();
+        }
+
+    }
+);
+
+
+/* ===================================
+   TOAST
+=================================== */
+
+let toastTimer;
+
+function showToast(message) {
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3000);
+
+}
+
+
+/* ===================================
+   DARK MODE
+=================================== */
+
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+    const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+    try {
+        localStorage.setItem("userhub_admin_theme", theme);
+    } catch(error) {}
+
+    showToast(theme === "dark"
+        ? "Dark mode enabled"
+        : "Light mode enabled"
+    );
+
+    drawLoginChart("dashboardChart", 7);
+
+    drawLoginChart("analyticsChart", 7);
+
+}
+
+
+try {
+
+    if (localStorage.getItem("userhub_admin_theme") === "dark") {
+
+        document.body.classList.add("dark");
+
+    }
+
+} catch(error) {}
+
+
+/* ===================================
+   SIDEBAR
+=================================== */
+
+function toggleSidebar() {
+
+    document.getElementById("sidebar").classList.toggle("open");
+
+}
+
+
+/* ===================================
+   REFRESH
+=================================== */
+
+function refreshDashboard() {
+
+    updateStatistics();
+
+    renderRecentLogins();
+
+    renderRecentUsers();
+
+    renderUsers();
+
+    renderLoginTable(loginRecords);
+
+    renderAdmins();
+
+    drawLoginChart("dashboardChart", 7);
+
+    showToast("Dashboard refreshed!");
+
+}
+
+
+/* ===================================
+   LIVE CLOCK
+=================================== */
+
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+
+        new Date().toLocaleString("en-NG", {
+
+            weekday: "short",
+
+            day: "numeric",
+
+            month: "short",
+
+            hour: "2-digit",
+
+            minute: "2-digit"
+
+        });
+
+}
+
+setInterval(updateClock, 1000);
+
+
+/* ===================================
+   SECURITY HELPER
+=================================== */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[character]);
+
+}
+
+
+/* ===================================
+   INITIALIZATION
+=================================== */
+
+function initializeDashboard() {
+
+    updateStatistics();
+
+    renderRecentLogins();
+
+    renderRecentUsers();
+
+    renderUsers();
+
+    renderLoginTable(loginRecords);
+
+    renderAdmins();
+
+    updateClock();
+
+    drawLoginChart("dashboardChart", 7);
+
+}
+
+initializeDashboard();
+
+
+window.addEventListener("resize", () => {
+
+    drawLoginChart("dashboardChart", 7);
+
+    drawLoginChart(
+        "analyticsChart",
+        7
+    );
+
+});
+
+</script>
 
 </body>
 </html>
