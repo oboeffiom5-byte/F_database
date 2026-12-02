@@ -1116,4 +1116,746 @@ canvas {
 
                 <div class="activity-item">
 
-                    <div class="activity-icon">🚀
+                    <div class="activity-icon">🚀</div>
+
+                    <div class="activity-text">
+
+                        <b>Welcome to UserHub</b>
+
+                        <small>Your dashboard is ready.</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="section-heading">
+
+        <h3>Quick Actions</h3>
+
+        <small>Explore your workspace</small>
+
+    </div>
+
+
+    <section class="quick-actions">
+
+        <div class="action-card" onclick="performAction('Profile Viewed')">
+
+            <span>👤</span>
+
+            <h4>My Profile</h4>
+
+            <p>View your personal account information.</p>
+
+        </div>
+
+
+        <div class="action-card" onclick="performAction('Analytics Viewed')">
+
+            <span>📊</span>
+
+            <h4>View Analytics</h4>
+
+            <p>Explore your activity and dashboard statistics.</p>
+
+        </div>
+
+
+        <div class="action-card" onclick="performAction('Settings Opened')">
+
+            <span>⚙️</span>
+
+            <h4>Settings</h4>
+
+            <p>Manage your personal preferences.</p>
+
+        </div>
+
+
+        <div class="action-card" onclick="performAction('Notification Center Opened')">
+
+            <span>🔔</span>
+
+            <h4>Notifications</h4>
+
+            <p>Check your dashboard notifications.</p>
+
+        </div>
+
+
+        <div class="action-card" onclick="performAction('Help Center Opened')">
+
+            <span>💬</span>
+
+            <h4>Help Center</h4>
+
+            <p>Get assistance and useful information.</p>
+
+        </div>
+
+
+        <div class="action-card" onclick="performAction('Dashboard Refreshed')">
+
+            <span>🔄</span>
+
+            <h4>Refresh Dashboard</h4>
+
+            <p>Refresh your dashboard experience.</p>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+
+        © 2026 UserHub. All rights reserved.
+
+        <br><br>
+
+        Designed for a better digital experience.
+
+    </footer>
+
+</main>
+
+</div>
+
+
+<!-- TOAST NOTIFICATION -->
+
+<div class="toast" id="toast">
+    Action completed successfully!
+</div>
+
+
+<!-- MODAL -->
+
+<div class="modal-overlay" id="modalOverlay">
+
+    <div class="modal">
+
+        <h3 id="modalTitle">Welcome</h3>
+
+        <p id="modalMessage">
+            Welcome to your dashboard.
+        </p>
+
+        <button onclick="closeModal()">
+            Got it
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* STORAGE */
+
+const storagePrefix = "userhub_{{ username|replace(' ', '_') }}_";
+
+function getData(key, fallback) {
+    try {
+        const value = localStorage.getItem(storagePrefix + key);
+        return value === null ? fallback : JSON.parse(value);
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveData(key, value) {
+    try {
+        localStorage.setItem(storagePrefix + key, JSON.stringify(value));
+    } catch (error) {
+        console.warn("Browser storage unavailable.");
+    }
+}
+
+
+/* VISIT COUNTER */
+
+let visits = getData("visits", 0);
+
+visits++;
+
+saveData("visits", visits);
+
+document.getElementById("visitCount").textContent = visits;
+
+
+/* ACTIVITY TRACKING */
+
+let activities = getData("activities", []);
+
+function updateActivityCount() {
+
+    document.getElementById("activityCount").textContent =
+        activities.length;
+
+    document.getElementById("chartTotal").textContent =
+        activities.length;
+
+}
+
+
+function recordActivity(action) {
+
+    const activity = {
+
+        name: action,
+
+        time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        }),
+
+        date: new Date().toLocaleDateString(),
+
+        timestamp: Date.now()
+
+    };
+
+    activities.unshift(activity);
+
+    // Keep the most recent 100 activities.
+
+    activities = activities.slice(0, 100);
+
+    saveData("activities", activities);
+
+    updateActivityCount();
+
+    renderActivities();
+
+    updateChart();
+
+}
+
+
+/* DISPLAY ACTIVITIES */
+
+function renderActivities() {
+
+    const list = document.getElementById("activityList");
+
+    if (activities.length === 0) {
+
+        list.innerHTML = `
+            <div class="activity-text">
+                <b>No activities yet</b>
+                <small>Your activities will appear here.</small>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    list.innerHTML = activities.slice(0, 5).map(item => `
+
+        <div class="activity-item">
+
+            <div class="activity-icon">⚡</div>
+
+            <div class="activity-text">
+
+                <b>${escapeHTML(item.name)}</b>
+
+                <small>${escapeHTML(item.date)} · ${escapeHTML(item.time)}</small>
+
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+/* ESCAPE USER-GENERATED TEXT */
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[character]);
+
+}
+
+
+/* QUICK ACTIONS */
+
+function performAction(action) {
+
+    recordActivity(action);
+
+    showToast(action + " successfully!");
+
+}
+
+
+/* NAVIGATION */
+
+function navigate(page) {
+
+    document.querySelectorAll(".menu a").forEach(link => {
+
+        link.classList.remove("active");
+
+    });
+
+    event.currentTarget.classList.add("active");
+
+    recordActivity(page + " Opened");
+
+    showModal(page, "You selected the " + page + " section.");
+
+}
+
+
+/* CHART */
+
+function updateChart() {
+
+    const canvas = document.getElementById("activityChart");
+
+    const ctx = canvas.getContext("2d");
+
+    const period = Number(
+        document.getElementById("chartPeriod").value
+    );
+
+    const width = canvas.clientWidth;
+
+    const height = canvas.clientHeight;
+
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+
+    canvas.height = height * ratio;
+
+    ctx.scale(ratio, ratio);
+
+    ctx.clearRect(0, 0, width, height);
+
+    const data = [];
+
+    const labels = [];
+
+    for (let i = period - 1; i >= 0; i--) {
+
+        const date = new Date();
+
+        date.setDate(date.getDate() - i);
+
+        const label = date.toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "short"
+        });
+
+        labels.push(label);
+
+        const count = activities.filter(item => {
+
+            const activityDate = new Date(item.timestamp);
+
+            return activityDate.toDateString() === date.toDateString();
+
+        }).length;
+
+        data.push(count);
+
+    }
+
+    const max = Math.max(4, ...data) + 1;
+
+    const padding = 25;
+
+    const chartWidth = width - padding * 2;
+
+    const chartHeight = height - 45;
+
+    const step = chartWidth / Math.max(1, data.length - 1);
+
+
+    // Grid lines
+
+    ctx.strokeStyle = getComputedStyle(document.body)
+        .getPropertyValue("--border");
+
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i < 4; i++) {
+
+        const y = 10 + i * (chartHeight / 3);
+
+        ctx.beginPath();
+
+        ctx.moveTo(padding, y);
+
+        ctx.lineTo(width - padding, y);
+
+        ctx.stroke();
+
+    }
+
+
+    // Chart gradient
+
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, height
+    );
+
+    gradient.addColorStop(0, "rgba(91,101,245,0.25)");
+
+    gradient.addColorStop(1, "rgba(91,101,245,0.01)");
+
+
+    // Area
+
+    ctx.beginPath();
+
+    data.forEach((value, index) => {
+
+        const x = padding + index * step;
+
+        const y = 10 + chartHeight -
+            (value / max) * chartHeight;
+
+        if (index === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+
+        }
+
+    });
+
+    ctx.lineTo(padding + (data.length - 1) * step, 10 + chartHeight);
+
+    ctx.lineTo(padding, 10 + chartHeight);
+
+    ctx.closePath();
+
+    ctx.fillStyle = gradient;
+
+    ctx.fill();
+
+
+    // Line
+
+    ctx.beginPath();
+
+    data.forEach((value, index) => {
+
+        const x = padding + index * step;
+
+        const y = 10 + chartHeight -
+            (value / max) * chartHeight;
+
+        if (index === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+
+        }
+
+    });
+
+    ctx.strokeStyle = "#6875f5";
+
+    ctx.lineWidth = 3;
+
+    ctx.lineJoin = "round";
+
+    ctx.stroke();
+
+
+    // Points
+
+    data.forEach((value, index) => {
+
+        const x = padding + index * step;
+
+        const y = 10 + chartHeight -
+            (value / max) * chartHeight;
+
+        ctx.beginPath();
+
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#6875f5";
+
+        ctx.fill();
+
+    });
+
+
+    // Labels
+
+    ctx.fillStyle = getComputedStyle(document.body)
+        .getPropertyValue("--muted");
+
+    ctx.font = "10px Arial";
+
+    const labelStep = Math.ceil(period / 7);
+
+    labels.forEach((label, index) => {
+
+        if (index % labelStep === 0 ||
+            index === labels.length - 1) {
+
+            const x = padding + index * step;
+
+            ctx.fillText(label, x - 12, height - 8);
+
+        }
+
+    });
+
+}
+
+
+/* SESSION TIMER */
+
+const sessionStart = Date.now();
+
+function updateSession() {
+
+    const seconds = Math.floor(
+        (Date.now() - sessionStart) / 1000
+    );
+
+    const minutes = Math.floor(seconds / 60);
+
+    const remainingSeconds = seconds % 60;
+
+    document.getElementById("sessionTime").textContent =
+
+        String(minutes).padStart(2, "0") + ":" +
+
+        String(remainingSeconds).padStart(2, "0");
+
+}
+
+setInterval(updateSession, 1000);
+
+
+/* GREETING */
+
+function updateGreeting() {
+
+    const hour = new Date().getHours();
+
+    let greeting = "GOOD EVENING 👋";
+
+    if (hour < 12) {
+
+        greeting = "GOOD MORNING ☀️";
+
+    } else if (hour < 17) {
+
+        greeting = "GOOD AFTERNOON 🌤️";
+
+    }
+
+    document.getElementById("greeting").textContent = greeting;
+
+}
+
+
+/* TOAST */
+
+let toastTimer;
+
+function showToast(message) {
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3000);
+
+}
+
+
+/* MODAL */
+
+function showModal(title, message) {
+
+    document.getElementById("modalTitle").textContent = title;
+
+    document.getElementById("modalMessage").textContent = message;
+
+    document.getElementById("modalOverlay").classList.add("show");
+
+}
+
+function closeModal() {
+
+    document.getElementById("modalOverlay").classList.remove("show");
+
+}
+
+
+/* NOTIFICATIONS */
+
+function showNotifications() {
+
+    recordActivity("Notifications Checked");
+
+    showModal(
+        "Notifications",
+        "You're all caught up! There are no new notifications."
+    );
+
+}
+
+
+/* PROFILE DROPDOWN */
+
+function toggleProfile() {
+
+    document.getElementById("profileDropdown")
+        .classList.toggle("show");
+
+}
+
+
+/* THEME */
+
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+    const isDark = document.body.classList.contains("dark");
+
+    saveData("theme", isDark ? "dark" : "light");
+
+    updateChart();
+
+    showToast(isDark ? "Dark mode enabled" : "Light mode enabled");
+
+}
+
+
+/* RESTORE THEME */
+
+if (getData("theme", "light") === "dark") {
+
+    document.body.classList.add("dark");
+
+}
+
+
+/* MOBILE SIDEBAR */
+
+function toggleSidebar() {
+
+    document.getElementById("sidebar")
+        .classList.toggle("open");
+
+}
+
+
+/* ALL ACTIVITY */
+
+function showAllActivity() {
+
+    recordActivity("All Activities Viewed");
+
+    showModal(
+        "Activity History",
+        "You have recorded " + activities.length +
+        " dashboard activities on this browser."
+    );
+
+}
+
+
+/* INITIALIZATION */
+
+updateGreeting();
+
+updateActivityCount();
+
+renderActivities();
+
+updateChart();
+
+
+/* RESIZE CHART */
+
+window.addEventListener("resize", updateChart);
+
+
+/* CLOSE MODAL WHEN CLICKING OUTSIDE */
+
+document.getElementById("modalOverlay")
+.addEventListener("click", function(event) {
+
+    if (event.target === this) {
+
+        closeModal();
+
+    }
+
+});
+
+
+/* CLOSE DROPDOWN WHEN CLICKING OUTSIDE */
+
+document.addEventListener("click", function(event) {
+
+    const profile = document.querySelector(".profile");
+
+    if (!profile.contains(event.target)) {
+
+        document.getElementById("profileDropdown")
+            .classList.remove("show");
+
+    }
+
+});
+
+
+// Record dashboard visit
+
+recordActivity("Dashboard Visited");
+
+</script>
+
+</body>
+</html>
