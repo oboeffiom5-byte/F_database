@@ -32,7 +32,7 @@ def signup():
         
             # Create the tables (only if they do not exist yet)
         cursor.execute("""
-                CREATE TABLE IF NOT EXISTS users (
+                CREATE TABLE IF NOT EXISTS user (
                     id SERIAL PRIMARY KEY,
                     username VARCHAR(100),
                     email VARCHAR(150) UNIQUE,
@@ -58,7 +58,7 @@ def signup():
         password = request.form["password"]
 
         # Check whether the email already exists
-        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+        cursor.execute("SELECT id FROM user WHERE email = %s", (email,))
         existing_user = cursor.fetchone()
 
         if existing_user:
@@ -67,7 +67,7 @@ def signup():
             hashed_password = generate_password_hash(password)
 
             cursor.execute(
-                "INSERT INTO users (username, email, password) VALUES (%s, %s, %s) RETURNING id",
+                "INSERT INTO user (username, email, password) VALUES (%s, %s, %s) RETURNING id",
                 (username, email, hashed_password)
             )
             new_user = cursor.fetchone()
@@ -105,7 +105,7 @@ def login():
         cursor = connection.cursor()
 
         cursor.execute(
-            "SELECT id, username, email, password, role, status FROM users WHERE email = %s",
+            "SELECT id, username, email, password, role, status FROM user WHERE email = %s",
             (email,)
         )
         user = cursor.fetchone()
@@ -178,7 +178,7 @@ def admin_login():
         cursor = connection.cursor()
 
         cursor.execute(
-            "SELECT id, username, email, password, role, status FROM users WHERE email = %s AND role = 'admin'",
+            "SELECT id, username, email, password, role, status FROM user WHERE email = %s AND role = 'admin'",
             (email,)
         )
         admin = cursor.fetchone()
@@ -228,23 +228,23 @@ def admin_dashboard():
 
     cursor = connection.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM users")
+    cursor.execute("SELECT COUNT(*) FROM user")
     total_users = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'")
+    cursor.execute("SELECT COUNT(*) FROM user WHERE role = 'admin'")
     total_admins = cursor.fetchone()[0]
 
     # Each user row: [0] id, [1] username, [2] email, [3] role, [4] status, [5] created_at
     cursor.execute(
-        "SELECT id, username, email, role, status, created_at FROM users ORDER BY id"
+        "SELECT id, username, email, role, status, created_at FROM user ORDER BY id"
     )
     users = cursor.fetchall()
 
     # Each activity row: [0] username, [1] action, [2] created_at
     cursor.execute("""
-        SELECT users.username, activity_logs.action, activity_logs.created_at
+        SELECT user.username, activity_logs.action, activity_logs.created_at
         FROM activity_logs
-        JOIN users ON activity_logs.user_id = users.id
+        JOIN users ON activity_logs.user_id = user.id
         ORDER BY activity_logs.id DESC
         LIMIT 10
     """)
