@@ -244,7 +244,7 @@ def admin_dashboard():
     cursor.execute("""
         SELECT web_users.username, activity_logs.action, activity_logs.created_at
         FROM activity_logs
-        JOIN users ON activity_logs.user_id = web_users.id
+        JOIN web_users ON activity_logs.user_id = web_users.id
         ORDER BY activity_logs.id DESC
         LIMIT 10
     """)
