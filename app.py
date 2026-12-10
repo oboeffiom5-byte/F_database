@@ -32,7 +32,7 @@ def signup():
         
             # Create the tables (only if they do not exist yet)
         cursor.execute("""
-                CREATE TABLE IF NOT EXISTS user (
+                CREATE TABLE IF NOT EXISTS web_users (
                     id SERIAL PRIMARY KEY,
                     username VARCHAR(100),
                     email VARCHAR(150) UNIQUE,
@@ -58,7 +58,7 @@ def signup():
         password = request.form["password"]
 
         # Check whether the email already exists
-        cursor.execute("SELECT id FROM user WHERE email = %s", (email,))
+        cursor.execute("SELECT id FROM web_users WHERE email = %s", (email,))
         existing_user = cursor.fetchone()
 
         if existing_user:
@@ -105,7 +105,7 @@ def login():
         cursor = connection.cursor()
 
         cursor.execute(
-            "SELECT id, username, email, password, role, status FROM user WHERE email = %s",
+            "SELECT id, username, email, password, role, status FROM web_users WHERE email = %s",
             (email,)
         )
         user = cursor.fetchone()
@@ -178,7 +178,7 @@ def admin_login():
         cursor = connection.cursor()
 
         cursor.execute(
-            "SELECT id, username, email, password, role, status FROM user WHERE email = %s AND role = 'admin'",
+            "SELECT id, username, email, password, role, status FROM web_users WHERE email = %s AND role = 'admin'",
             (email,)
         )
         admin = cursor.fetchone()
@@ -228,23 +228,23 @@ def admin_dashboard():
 
     cursor = connection.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM user")
+    cursor.execute("SELECT COUNT(*) FROM web_users")
     total_users = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM user WHERE role = 'admin'")
+    cursor.execute("SELECT COUNT(*) FROM web_users WHERE role = 'admin'")
     total_admins = cursor.fetchone()[0]
 
     # Each user row: [0] id, [1] username, [2] email, [3] role, [4] status, [5] created_at
     cursor.execute(
-        "SELECT id, username, email, role, status, created_at FROM user ORDER BY id"
+        "SELECT id, username, email, role, status, created_at FROM web_users ORDER BY id"
     )
     users = cursor.fetchall()
 
     # Each activity row: [0] username, [1] action, [2] created_at
     cursor.execute("""
-        SELECT user.username, activity_logs.action, activity_logs.created_at
+        SELECT web_users.username, activity_logs.action, activity_logs.created_at
         FROM activity_logs
-        JOIN users ON activity_logs.user_id = user.id
+        JOIN users ON activity_logs.user_id = web_users.id
         ORDER BY activity_logs.id DESC
         LIMIT 10
     """)
