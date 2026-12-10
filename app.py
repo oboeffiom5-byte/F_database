@@ -67,7 +67,7 @@ def signup():
             hashed_password = generate_password_hash(password)
 
             cursor.execute(
-                "INSERT INTO user (username, email, password) VALUES (%s, %s, %s) RETURNING id",
+                "INSERT INTO web_users (username, email, password) VALUES (%s, %s, %s) RETURNING id",
                 (username, email, hashed_password)
             )
             new_user = cursor.fetchone()
