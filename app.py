@@ -1,13 +1,16 @@
+
 from flask import Flask, render_template, request, session, redirect
 import psycopg2
 import os
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
+
 load_dotenv()
+
 app = Flask(__name__)
 
 # Needed for sessions. Change this to any long random text.
-app.secret_key =os.getenv("SECRET_KEY")
+app.secret_key = os.getenv("SECRET_KEY")
 
 
 # ------------------------------------------------------------
@@ -24,45 +27,46 @@ def home():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     message = None
+
     if request.method == "POST":
-        connection = psycopg2.connect(os.getenv("DATABASE_URL")
-            )
-        
+        connection = psycopg2.connect(os.getenv("DATABASE_URL"))
         cursor = connection.cursor()
-        
-            # Create the tables (only if they do not exist yet)
+
+        # Create the tables (only if they do not exist yet)
         cursor.execute("""
-                CREATE TABLE IF NOT EXISTS web_users (
-                    id SERIAL PRIMARY KEY,
-                    username VARCHAR(100),
-                    email VARCHAR(150) UNIQUE,
-                    password TEXT,
-                    role VARCHAR(20) DEFAULT 'user',
-                    status VARCHAR(20) DEFAULT 'active',
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-        
-                CREATE TABLE IF NOT EXISTS activity_logs (
-                    id SERIAL PRIMARY KEY,
-                    user_id INTEGER REFERENCES users(id),
-                    action TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-            """)
+            CREATE TABLE IF NOT EXISTS web_users (
+                id SERIAL PRIMARY KEY,
+                username VARCHAR(100),
+                email VARCHAR(150) UNIQUE,
+                password TEXT,
+                role VARCHAR(20) DEFAULT 'user',
+                status VARCHAR(20) DEFAULT 'active',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS activity_logs (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER REFERENCES web_users(id),
+                action TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
         connection.commit()
-        
-        
-        
+
         username = request.form["username"]
         email = request.form["email"]
         password = request.form["password"]
 
         # Check whether the email already exists
-        cursor.execute("SELECT id FROM web_users WHERE email = %s", (email,))
+        cursor.execute(
+            "SELECT id FROM web_users WHERE email = %s",
+            (email,)
+        )
         existing_user = cursor.fetchone()
 
         if existing_user:
             message = "This email is already registered."
+
         else:
             hashed_password = generate_password_hash(password)
 
@@ -77,9 +81,10 @@ def signup():
                 "INSERT INTO activity_logs (user_id, action) VALUES (%s, %s)",
                 (new_user[0], "Created an account")
             )
+
             connection.commit()
-                                                                            
-        message = "Account created successfully. You can now log in."
+
+            message = "Account created successfully. You can now log in."
 
         cursor.close()
         connection.close()
@@ -100,7 +105,7 @@ def login():
 
         connection = psycopg2.connect(
             os.getenv("DATABASE_URL")
-            )
+        )
 
         cursor = connection.cursor()
 
@@ -115,10 +120,13 @@ def login():
 
         if user is None:
             message = "This email address is not registered."
+
         elif not check_password_hash(user[3], password):
             message = "Incorrect password. Please try again."
+
         elif user[5] != "active":
             message = "This account is inactive. Please contact an administrator."
+
         else:
             session["user_id"] = user[0]
             session["username"] = user[1]
@@ -172,8 +180,8 @@ def admin_login():
         password = request.form["password"]
 
         connection = psycopg2.connect(
-                os.getenv("DATABASE_URL")
-            )
+            os.getenv("DATABASE_URL")
+        )
 
         cursor = connection.cursor()
 
@@ -188,10 +196,13 @@ def admin_login():
 
         if admin is None:
             message = "No administrator account was found with this email."
+
         elif not check_password_hash(admin[3], password):
             message = "Incorrect password. Please try again."
+
         elif admin[5] != "active":
             message = "This administrator account is inactive."
+
         else:
             session["user_id"] = admin[0]
             session["username"] = admin[1]
@@ -223,8 +234,8 @@ def admin_dashboard():
         return redirect("/admin/login")
 
     connection = psycopg2.connect(
-            os.getenv("DATABASE_URL")
-        )
+        os.getenv("DATABASE_URL")
+    )
 
     cursor = connection.cursor()
 
@@ -274,3 +285,4 @@ def logout():
 
 if __name__ == "__main__":
     app.run(debug=True)
+    
